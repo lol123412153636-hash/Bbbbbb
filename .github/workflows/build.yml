@@ -1,0 +1,20 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Unzip project
+        run: if [ -f BraveNoImages.zip ]; then unzip -o BraveNoImages.zip -x ".github/*"; fi
+      - name: Gradle from mirror
+        run: |
+          curl -fsSLo g.zip https://mirrors.cloud.tencent.com/gradle/gradle-8.7-bin.zip
+          unzip -q g.zip -d "$RUNNER_TEMP"
+      - run: $RUNNER_TEMP/gradle-8.7/bin/gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BraveNoImages
+          path: app/build/outputs/apk/debug/*.apk
